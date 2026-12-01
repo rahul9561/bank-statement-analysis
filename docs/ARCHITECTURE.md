@@ -19,6 +19,9 @@ bank_statement_engine/            framework-independent engine (no Django import
 │   ├── standard_chartered.py     Standard Chartered (SCBL): year-less "Mon DD" dates, posting date
 │   │                             printed only on change, Deposit left of Withdrawal, Brought
 │   │                             Forward / Total rows fed to the printed summary
+│   ├── bandhan.py                Bandhan Bank (BDBL): "November30, 2026" dates, INR-prefixed single
+│   │                             Amount + Dr / Cr columns, newest-first rows, closing Statement
+│   │                             Summary fed to the printed summary, notice pages after it ignored
 │   ├── metadata.py               bank / IFSC / masked account / period / printed summary
 │   ├── registry.py               BankProfile list, ParserRegistry (bank-specific parsers plug in here)
 │   └── base.py                   RawRow, ParsedStatement, StatementParser ABC

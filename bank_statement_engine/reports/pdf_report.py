@@ -281,7 +281,7 @@ class ReportBuilder:
             bar = SectionBar(t, title, index, f"sec_{name}")
             story.append(CondPageBreak(42 * mm))
             if content:
-                story.append(KeepTogether([bar, content[0]]) if _small(content[0]) else bar)
+                story.append(_keep_together([bar, content[0]]) if _small(content[0]) else bar)
                 story += content[1:] if _small(content[0]) else content
             else:
                 story.append(bar)
@@ -616,7 +616,7 @@ class ReportBuilder:
             "None of these is a verified loan liability.",
         ]
         # Keep the qualifying notes on the same page as the figures they qualify.
-        out.append(KeepTogether([out.pop()] + [self.p("• " + self.esc(n), "small") for n in notes]))
+        out.append(_keep_together([out.pop()] + [self.p("• " + self.esc(n), "small") for n in notes]))
         return out
 
     def sec_investments(self) -> list:
@@ -773,7 +773,7 @@ class ReportBuilder:
             out += [SubHeading(self.t, "Unclear — reversal wording without a matching debit"),
                     self.table(["Date", "Narration", "Credit", "Status"], rows, [0.12, 0.58, 0.15, 0.15],
                                ["CENTER", "LEFT", "RIGHT", "CENTER"])]
-        out.append(KeepTogether([out.pop(), self.p(self.esc(b["note"]) + " A refund or same-amount reversal alone is "
+        out.append(_keep_together([out.pop(), self.p(self.esc(b["note"]) + " A refund or same-amount reversal alone is "
                                                    "not treated as a bounced EMI.", "small")]))
         return out
 
@@ -914,6 +914,19 @@ class ReportBuilder:
             return self.esc(value)
 
 
+def _keep_together(items: list) -> KeepTogether:
+    """``KeepTogether`` with nested ``KeepTogether`` blocks flattened into it.
+
+    ReportLab's ``KeepTogether.wrap`` reports a height of 0xffffff to force a split, so a
+    ``KeepTogether`` inside another one always looks too tall to fit: the outer block then
+    starts a new page even when the content fits, leaving a near-empty page behind.
+    """
+    flat: list = []
+    for item in items:
+        flat += item._content if isinstance(item, KeepTogether) else [item]
+    return KeepTogether(flat)
+
+
 def _bind_subheadings(content: list) -> list:
     """Never leave a sub-heading alone at the bottom of a page.
 
@@ -928,7 +941,7 @@ def _bind_subheadings(content: list) -> list:
         if isinstance(item, SubHeading) and nxt is not None:
             rows = len(getattr(nxt, "_cellvalues", [])) if isinstance(nxt, Table) else 0
             if rows <= 25:
-                out.append(KeepTogether([item, nxt]))
+                out.append(_keep_together([item, nxt]))
             else:
                 out += [CondPageBreak(70 * mm), item, nxt]
             i += 2

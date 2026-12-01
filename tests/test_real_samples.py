@@ -25,6 +25,7 @@ EXPECTED = {
     "aniket.pdf": ("KOTAK", 1481),
     "newreporticic.pdf": ("ICICI", 154),
     "sc.bank.pdf": ("SCB", 619),
+    "bandhanbankstatemenet.pdf": ("BANDHAN", 965),
 }
 
 

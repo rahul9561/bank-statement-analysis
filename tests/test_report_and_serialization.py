@@ -102,3 +102,18 @@ def test_custom_category_rule(known_pdf):
     r = a.analyze(known_pdf)
     chai = [t for t in r.transactions if "CHAI POINT" in t.narration]
     assert all(t.category_rule == "chai" and t.category_confidence == 0.99 for t in chai)
+
+
+def test_nested_keep_together_is_flattened():
+    """A KeepTogether inside another always reports height 0xffffff in ReportLab, which made the
+    outer block start a new page even when it fitted (a near-empty page in the report)."""
+    from reportlab.platypus import KeepTogether, Paragraph, Spacer
+    from reportlab.lib.styles import getSampleStyleSheet
+
+    from bank_statement_engine.reports.pdf_report import _keep_together
+
+    p = Paragraph("x", getSampleStyleSheet()["Normal"])
+    s1, s2 = Spacer(1, 5), Spacer(1, 6)
+    block = _keep_together([p, KeepTogether([s1, s2])])
+    assert block._content == [p, s1, s2]
+    assert not any(isinstance(f, KeepTogether) for f in block._content)

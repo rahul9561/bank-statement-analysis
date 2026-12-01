@@ -10,6 +10,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
+from .bandhan import BandhanParser
 from .base import StatementParser
 from .generic import GenericTableParser
 from .standard_chartered import StandardCharteredParser
@@ -55,7 +56,7 @@ BANK_PROFILES: tuple[BankProfile, ...] = (
     BankProfile("FEDERAL", "Federal Bank", ("FDRL",), (r"\bFEDERAL\s+BANK\b",)),
     BankProfile("RBL", "RBL Bank", ("RATN",), (r"\bRBL\s+BANK\b",)),
     BankProfile("AU", "AU Small Finance Bank", ("AUBL",), (r"\bAU\s+SMALL\s+FINANCE\s+BANK\b",)),
-    BankProfile("BANDHAN", "Bandhan Bank", ("BDBL",), (r"\bBANDHAN\s+BANK\b",)),
+    BankProfile("BANDHAN", "Bandhan Bank", ("BDBL",), (r"\bBANDHAN\s+BANK\b", r"bandhanbank\.com"), True),
     BankProfile("KVB", "Karur Vysya Bank", ("KVBL",), (r"\bKARUR\s+VYSYA\s+BANK\b",)),
     BankProfile("SIB", "South Indian Bank", ("SIBL",), (r"\bSOUTH\s+INDIAN\s+BANK\b",)),
     BankProfile("UJJIVAN", "Ujjivan Small Finance Bank", ("UJVN",), (r"\bUJJIVAN\s+SMALL\s+FINANCE\s+BANK\b",)),
@@ -115,3 +116,4 @@ class ParserRegistry:
 #: generic parser cannot read the layout.
 registry = ParserRegistry()
 registry.register(StandardCharteredParser)
+registry.register(BandhanParser)

@@ -99,6 +99,11 @@ def extract_counterparty(narration: str, channel: str | None = None) -> str | No
     m = re.match(r"^UPI-(.+?)-[\w.]*@", n) or re.match(r"^UPI-([^-]+)-", n)
     if m:
         return clean_name(m.group(1))
+    # Bandhan style: "SUCCESSFUL-ACH - DEPOSIT-ACH CREDIT-CLAIM PAYMENT FOR PF-2463...-9261..."
+    # (the leading status word is not a counterparty; the payer text follows the ACH type).
+    m = re.match(r"^[A-Z]+\s*-\s*ACH\s*-\s*(?:DEPOSIT|DEBIT)\s*-\s*ACH\s*(?:CREDIT|DEBIT)\s*-\s*([^-]+)", n)
+    if m:
+        return clean_name(m.group(1), allow_bank=True)
     # ACH/NACH style: "ACH D- ADITYA BIRLA HOUSING-7021..."
     m = re.match(r"^(?:ACH|NACH|ECS)\s*[DC]?\s*-\s*([^-]+)", n)
     if m and clean_name(m.group(1), allow_bank=True):
