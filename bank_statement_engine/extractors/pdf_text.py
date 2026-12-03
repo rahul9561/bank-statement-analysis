@@ -166,7 +166,8 @@ class DocumentExtractor:
             pymupdf.TOOLS.reset_mupdf_warnings()
             raw_words = page.get_text("words")
             image_coverage = _image_coverage(page)
-            separators, rules = _drawing_geometry(page)
+            # Quad borders matter only to OCR; pages with a text layer keep their existing geometry.
+            separators, rules = _drawing_geometry(page, quad_borders=not raw_words)
             # MuPDF records (silently) any error decoding this page's content, e.g. a corrupt stream.
             # Such a page may be partly or entirely missing even though no exception was raised.
             damaged = bool(pymupdf.TOOLS.mupdf_warnings())
@@ -272,13 +273,14 @@ def _separators(page: "pymupdf.Page") -> list[float]:
     return _drawing_geometry(page)[0]
 
 
-def _drawing_geometry(page: "pymupdf.Page") -> tuple[list[float], list[Rect]]:
+def _drawing_geometry(page: "pymupdf.Page", quad_borders: bool = False) -> tuple[list[float], list[Rect]]:
     """Return ``(separators, rules)`` from the page's vector drawings.
 
     ``separators``: y positions of horizontal rules / row rectangles spanning >= 30% of
     the page width (used to delimit table rows).
     ``rules``: bounding boxes (points) of straight table lines of any orientation, used
     to blank borders out of the page image before OCR. Filled glyph outlines are not rules.
+    ``quad_borders``: also read stroked cell borders that PyMuPDF reports as quads ("qu").
     """
     min_width = page.rect.width * 0.3
     ys: list[float] = []
@@ -293,6 +295,8 @@ def _drawing_geometry(page: "pymupdf.Page") -> tuple[list[float], list[Rect]]:
         items = drawing.get("items", [])
         for item in items:
             kind = item[0]
+            if kind == "qu" and quad_borders and stroked and _is_upright(item[1]):
+                kind, item = "re", ("re", item[1].rect)
             if kind == "l":
                 a, b = item[1], item[2]
                 if abs(a.y - b.y) < 1.0 and abs(a.x - b.x) >= min_width:
@@ -318,6 +322,11 @@ def _drawing_geometry(page: "pymupdf.Page") -> tuple[list[float], list[Rect]]:
         if not merged or y - merged[-1] > 1.5:
             merged.append(y)
     return merged, rules
+
+
+def _is_upright(quad: "pymupdf.Quad") -> bool:
+    """True for a rectangle whose sides are horizontal and vertical (corners in any order)."""
+    return quad.is_rectangular and (abs(quad.ul.x - quad.ur.x) < 0.5 or abs(quad.ul.y - quad.ur.y) < 0.5)
 
 
 def _add_segment(rules: list[Rect], x0: float, y0: float, x1: float, y1: float, half: float) -> None:
