@@ -15,8 +15,8 @@ _WS = re.compile(r"\s+")
 CHANNEL_RULES: list[tuple[str, re.Pattern[str]]] = [
     ("ATM", re.compile(r"\b(ATM|NWD|ATW|ATL|CASH\s*WDL|CASH\s*WITHDRAWAL|CCWD)\b|^NWD-|^NFS/|^VAT/|^MAT/|ATM\s*WD", re.I)),
     ("CASH", re.compile(r"\bBY\s+CASH\b|CASH\s*DEP|\bCSH\s*DEP|\bCDM\b|CASH-?BNA|\bBNA\s*DEP|\bCASH\s+CR\b", re.I)),
-    ("UPI", re.compile(r"^UPI[-/_ ]|/UPI/|\bUPIFIN|\bUPI\s*REF", re.I)),
-    ("NACH", re.compile(r"\b(NACH|ACH|ECS|MANDATE|SI\s*DR|STANDING\s+INSTRUCTION)\b|^ACH\s*D-|ECSRTN|ACHDR", re.I)),
+    ("UPI", re.compile(r"^UPI(?:A[BR])?[-/_ ]|/UPI/|\bUPIFIN|\bUPI\s*REF", re.I)),
+    ("NACH", re.compile(r"\b(NACH|ACH|ECS|MANDATE|SI\s*DR|STANDING\s+INSTRUCTION)\b|^ACH\s*D-|ECSRTN|ACHDR|^MAND\s+DR-", re.I)),
     ("UPI", re.compile(r"\bUPI\b", re.I)),
     ("IMPS", re.compile(r"\b(IMPS|MMT)\b|^IMPS|\bIMP\s+P2A", re.I)),
     ("NEFT", re.compile(r"\bNEFT\b|^NEFT|IBNEFT", re.I)),
@@ -24,7 +24,7 @@ CHANNEL_RULES: list[tuple[str, re.Pattern[str]]] = [
     ("CARD", re.compile(r"\b(POS|PCD|PCI|VPS|IPS|DEBIT\s*CARD|ECOM|VISA|MASTERCARD|RUPAY)\b", re.I)),
     ("CHEQUE", re.compile(r"\b(CHQ|CHEQUE|CLG|CLEARING|INWARD|OUTWARD|I/W|O/W|MICR)\b", re.I)),
     ("INTERNAL", re.compile(r"\b(IFT|TRF|TRANSFER|TPT|INF|INFT|FT|BIL|IB|MB|SWEEP\w*)\b", re.I)),
-    ("CHARGES", re.compile(r"\b(CHGS?|CHRGS?|CHARGES?|FEE|GST|SMS\s*ALERT|AMC|MAINTENANCE)\b", re.I)),
+    ("CHARGES", re.compile(r"\b(CHGS?|CHRGS?|CHARGES?|FEE|GST|SMS\s*ALERT|AMC|MAINTENANCE)\b|^EMANCH/", re.I)),
     ("INTEREST", re.compile(r"\b(INT\.?\s*PD|INTEREST|INT\s*CR|CREDIT\s*INTEREST|INT\s*PAID)\b|SB[-\s]*INT", re.I)),
 ]
 
@@ -40,6 +40,8 @@ _KEYWORDS = {
     "INWARDS", "RTN", "RET", "INB", "MOB", "MB", "IB", "TPT", "FT", "BULK", "POS", "ECOM", "OF",
     # card schemes / card transaction codes (the merchant follows them)
     "VISA", "VPS", "IPS", "PCD", "PCI", "MASTERCARD", "RUPAY", "MAESTRO",
+    # Union Bank transaction codes (UPI / IMPS / NEFT / RTGS / e-payment / mandate)
+    "UPIAR", "UPIAB", "IMPSAR", "IMPSAB", "NEFTO", "RTGSO", "EPAY", "ETXN", "MAND", "EMANCH", "RTNCHG",
     # return / rejection wording (these rows have no counterparty of their own)
     "REJECT", "REJECTED", "CHG", "CHGS", "FUNDS", "INSUFFICIENT", "UNPAID", "BOUNCE",
 }

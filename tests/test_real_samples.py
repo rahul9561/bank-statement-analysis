@@ -26,6 +26,7 @@ EXPECTED = {
     "newreporticic.pdf": ("ICICI", 154),
     "sc.bank.pdf": ("SCB", 619),
     "bandhanbankstatemenet.pdf": ("BANDHAN", 965),
+    "unionbank_statement.pdf": ("UNION", 1287),
 }
 
 

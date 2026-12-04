@@ -14,6 +14,7 @@ from .bandhan import BandhanParser
 from .base import StatementParser
 from .generic import GenericTableParser
 from .standard_chartered import StandardCharteredParser
+from .union_bank import UnionBankParser
 
 
 @dataclass(frozen=True)
@@ -43,7 +44,7 @@ BANK_PROFILES: tuple[BankProfile, ...] = (
     BankProfile("SCB", "Standard Chartered Bank", ("SCBL",), (r"\bSTANDARD\s+CHARTERED\s+BANK\b", r"\bsc\.com/in\b"), True),
     BankProfile("BOB", "Bank of Baroda", ("BARB",), (r"\bBANK\s+OF\s+BARODA\b",)),
     BankProfile("CANARA", "Canara Bank", ("CNRB",), (r"\bCANARA\s+BANK\b",)),
-    BankProfile("UNION", "Union Bank of India", ("UBIN",), (r"\bUNION\s+BANK\s+OF\s+INDIA\b",)),
+    BankProfile("UNION", "Union Bank of India", ("UBIN",), (r"\bUNION\s+BANK\s+OF\s+INDIA\b",), True),
     BankProfile("INDIAN", "Indian Bank", ("IDIB",), (r"(?<!SOUTH\s)\bINDIAN\s+BANK\b",)),
     BankProfile("YES", "Yes Bank", ("YESB",), (r"\bYES\s+BANK\b",)),
     BankProfile("INDUSIND", "IndusInd Bank", ("INDB",), (r"\bINDUSIND\s+BANK\b",)),
@@ -117,3 +118,4 @@ class ParserRegistry:
 registry = ParserRegistry()
 registry.register(StandardCharteredParser)
 registry.register(BandhanParser)
+registry.register(UnionBankParser)

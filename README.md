@@ -37,8 +37,9 @@ column calibration + ruling-line/gap row segmentation). Results on the sample st
 | Punjab National Bank | 5 | 69 | VERIFIED | chain only | `find_tables` identical |
 | SBI | 66 | 842 | VERIFIED | printed opening & closing | printed totals and Dr/Cr counts (604/238) matched exactly |
 | Utkarsh SFB | 63 | 1,209 | VERIFIED | printed opening & closing | `find_tables` identical |
+| Union Bank of India | 53 | 1,287 | VERIFIED | chain only | `find_tables` identical |
 
-For all 8,944 sample transactions the extracted amount and printed balance were confirmed to
+For all 8,944 transactions of the first ten samples the extracted amount and printed balance were confirmed to
 appear on the cited source page; no sign errors, misordering or double-read rows were found,
 and opening + credits − debits = closing holds exactly (₹0.00 difference) for every file.
 
@@ -49,7 +50,7 @@ statement prints opening and closing balances and both agree) or `CHAIN_ONLY` (t
 no boundary figure, so rows absent at the very start/end of the readable text could not be
 ruled out from balances alone; an INFO issue states this).
 
-Other Indian banks (Bank of Baroda, Canara, Union, Yes, IndusInd, …) are recognised by IFSC
+Other Indian banks (Bank of Baroda, Canara, Yes, IndusInd, …) are recognised by IFSC
 and handled by the same generic parser **on a best-effort basis — they have not been tested
 against real statements**. If a layout cannot be read reliably the engine raises a clear
 error or marks the result `REQUIRES_REVIEW`; it never silently produces a misleading report.
